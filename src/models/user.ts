@@ -1,5 +1,4 @@
-import mongoose from 'mongoose';
-const { Schema, model } = mongoose;
+import { Schema, model, InferSchemaType } from "mongoose";
 
 const userSchema = new Schema(
   {
@@ -8,10 +7,10 @@ const userSchema = new Schema(
     username: String,
     fullName: String,
     phoneNumber: String,
-    createdAt: Date,
-  }
+  },
+  { timestamps: true }, // Mongo handles createdAt and updatedAt
 );
 
-const User = model('User', userSchema);
-export default User;
-
+// As per https://mongoosejs.com/docs/7.x/docs/typescript/schemas.html we can infer types from schemas
+export type User = InferSchemaType<typeof userSchema>;
+export const UserModel = model("User", userSchema);

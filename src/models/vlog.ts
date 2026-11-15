@@ -1,5 +1,4 @@
-import mongoose from 'mongoose';
-const { Schema, model } = mongoose;
+import { Schema, model, InferSchemaType } from "mongoose";
 
 const vlogSchema = new Schema(
   {
@@ -7,10 +6,9 @@ const vlogSchema = new Schema(
     title: String,
     description: String,
     tags: [String],
-    createdAt: { type: Date, default: Date.now },
-  }
+  },
+  { timestamps: true },
 );
 
-const Vlog = model('Vlog', vlogSchema);
-export default Vlog;
-
+export type Vlog = InferSchemaType<typeof vlogSchema>;
+export const VlogModel = model("Vlog", vlogSchema);
