@@ -1,69 +1,109 @@
+/* eslint-disable @next/next/no-img-element */
 import Image from "next/image";
 
+// !!! it's all hacked together because I HATE FRONTEND SO MUCH !!!
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <div className="flex flex-col flex-1 items-center justify-center font-sans">
+      <div className="-z-20 relative flex flex-1 min-h-[calc(100vh-75px)] md:min-h-[calc(100vh-100px)] w-full max-w-stretch flex-col items-center justify-center object-center sm:items-start">
         <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+          src="/images/frame.png"
+          fill
+          alt=""
+          className="pointer-events-none object-fill p-5 min-w-screen"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+        <main className="relative flex flex-1 h-full w-full max-w-3xl flex-col items-center self-center justify-center py-32 px-16 sm:items-start">
+          <div className="flex flex-col h-full w-full items-center justify-evenly gap-10">
+            <div
+              aria-hidden="true"
+              className="w-25 h-25 md:w-50 md:h-50 bg-[#2B4ED6] mask-[url('/svgs/logo.svg')] mask-no-repeat mask-contain mask-center"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <a className="font-[Finger_Paint] text-7xl">VLOGS</a>
+          </div>
+        </main>
+      </div>
+
+      <div className="flex flex-col items-center justify-center w-full h-45 bg-[#2B4ED6]">
+        <a className="font-[Montserrat] text-2xl max-w-xl text-center font-extrabold text-white">
+          Bine ai venit la platforma de vloguri a departamentului de IT!
+        </a>
+      </div>
+      <section className="relative flex flex-col justify-end items-center min-h-[calc(100vh-75px)] md:min-h-[calc(100vh-100px)] w-full bg-white overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none w-full h-full"
+        >
+          <img
+            src="/svgs/turtle.svg"
+            alt=""
+            className="
+      absolute
+      top-[10%] md:top-[14%] lg:top-[15%]
+      left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0 md:right-[25%] lg:right-[30%]
+      w-44 sm:w-56 md:w-72 lg:w-87.5
+      h-auto mix-blend-multiply
+    "
+          />
+
+          <img
+            src="/svgs/characters.svg"
+            alt=""
+            className="
+      absolute
+      bottom-[5%] md:bottom-[6%] lg:bottom-[5%]
+      right-[-45%] sm:right-[-28%] md:right-[-24%] lg:right-[-22%]
+      -rotate-45
+      w-96 sm:w-125 md:w-160 lg:w-200
+      h-auto
+    "
+          />
+
+          <img
+            src="/svgs/phone-stand.svg"
+            alt=""
+            className="
+      absolute
+      bottom-0
+      left-[-8%] sm:left-[-2%] md:left-[3%] lg:left-[5%]
+      -scale-x-100
+      w-52 sm:w-72 md:w-96 lg:w-130
+      h-auto
+    "
+          />
         </div>
-      </main>
+        <div className="relative bottom-0 flex flex-1 h-full w-full max-w-3xl flex-col items-center self-center justify-center px-16">
+          <div className="absolute z-10 flex flex-row items-center justify-center gap-12 bottom-0 pb-4 pt-80 text-[#2B4ED6]">
+            <a href="https://instagram.com/..." target="_blank">
+              <img
+                src="/svgs/instagram.svg"
+                alt=""
+                className="w-10 md:w-12 h-auto"
+              />
+            </a>
+            <a href="https://facebook.com/..." target="_blank">
+              <img
+                src="/svgs/facebook.svg"
+                alt=""
+                className="w-10 md:w-12 h-auto"
+              />
+            </a>
+            <a href="https://youtube.com/..." target="_blank">
+              <img
+                src="/svgs/youtube.svg"
+                alt=""
+                className="w-10 md:w-12 h-auto"
+              />
+            </a>
+            <a href="https://twitch.tv/..." target="_blank">
+              <img
+                src="/svgs/twitch.svg"
+                alt=""
+                className="w-10 md:w-12 h-auto"
+              />
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

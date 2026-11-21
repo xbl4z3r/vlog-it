@@ -7,6 +7,7 @@ const userSchema = new Schema(
     username: String,
     fullName: String,
     phoneNumber: String,
+    role: String,
   },
   { timestamps: true }, // Mongo handles createdAt and updatedAt
 );
