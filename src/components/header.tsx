@@ -14,14 +14,61 @@ function HeaderItem(props: {
   return (
     <Link
       href={`/${redirect}`}
-      className={`font-[Montserrat] p-2 text-white font-semibold text-[24px] hover:opacity-80 transition-opacity ${highlighted ? "border-2 border-white" : ""}`}
+      className={`font-montserrat p-2 text-white font-semibold text-[24px] hover:opacity-80 transition-opacity ${highlighted ? "border-2 border-white" : ""}`}
     >
       {name}
     </Link>
   );
 }
 
-export default function Header() {
+function AuthItems({
+  isLoggedIn,
+  pathname,
+}: {
+  isLoggedIn: boolean;
+  pathname: string;
+}) {
+  async function logout() {
+    await fetch("/api/logout", { method: "POST" });
+    // full reload so the header gets updated
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
+  }
+  if (isLoggedIn)
+    return (
+      <>
+        <HeaderItem
+          name="Profile"
+          redirect="profile"
+          highlighted={pathname == "/profile" || pathname == "/profile/"}
+        />
+        <button
+          type="button"
+          onClick={logout}
+          className="font-montserrat p-2 text-white font-semibold text-[24px] hover:opacity-80 transition-opacity cursor-pointer"
+        >
+          Logout
+        </button>
+      </>
+    );
+
+  return (
+    <>
+      <HeaderItem
+        name="Login"
+        redirect="login"
+        highlighted={pathname.startsWith("/login")}
+      />
+      <HeaderItem
+        name="Register"
+        redirect="register"
+        highlighted={pathname.startsWith("/register")}
+      />
+    </>
+  );
+}
+
+export default function Header({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
@@ -29,7 +76,7 @@ export default function Header() {
     <header className="relative z-50 w-full">
       <div className="flex flex-row justify-between items-center w-full bg-[#2B4ED6] md:h-25 h-18.75 shadow-xl shadow-gray-500 rounded-b-[24px] px-7.5">
         <Link href="/" className="flex flex-row items-center gap-3">
-          <h1 className="font-[Montserrat_Alternates] text-white font-bold md:text-[30px] text-[24px]">
+          <h1 className="font-montserrat-alternates text-white font-bold md:text-[30px] text-[24px]">
             Vlog
           </h1>
           <div className="flex md:w-12 md:h-12 w-9.5 h-9.5 relative">
@@ -43,16 +90,7 @@ export default function Header() {
             redirect="search"
             highlighted={pathname.startsWith("/search")}
           />
-          <HeaderItem
-            name="Login"
-            redirect="login"
-            highlighted={pathname.startsWith("/login")}
-          />
-          <HeaderItem
-            name="Register"
-            redirect="register"
-            highlighted={pathname.startsWith("/register")}
-          />
+          <AuthItems isLoggedIn={isLoggedIn} pathname={pathname} />
         </nav>
         <button
           type="button"
@@ -71,16 +109,7 @@ export default function Header() {
             redirect="search"
             highlighted={pathname.startsWith("/search")}
           />
-          <HeaderItem
-            name="Login"
-            redirect="login"
-            highlighted={pathname.startsWith("/login")}
-          />
-          <HeaderItem
-            name="Register"
-            redirect="register"
-            highlighted={pathname.startsWith("/register")}
-          />
+          <AuthItems isLoggedIn={isLoggedIn} pathname={pathname} />
         </nav>
       )}
     </header>

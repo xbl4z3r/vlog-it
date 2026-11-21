@@ -1,14 +1,25 @@
-import { Schema, model, InferSchemaType } from "mongoose";
+import { Schema, model, InferSchemaType, models } from "mongoose";
 
 const vlogSchema = new Schema(
   {
     ownerId: String,
     title: String,
     description: String,
-    tags: [String],
+    viewCount: { type: Number, default: 0 },
+    likes: { type: [String], default: [] },
+    tags: { type: [String], default: [] },
+    comments: {
+      type: [
+        {
+          userId: String,
+          message: String,
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true },
 );
 
 export type Vlog = InferSchemaType<typeof vlogSchema>;
-export const VlogModel = model("Vlog", vlogSchema);
+export const VlogModel = models.Vlog || model("Vlog", vlogSchema);

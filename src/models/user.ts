@@ -1,17 +1,19 @@
-import { Schema, model, InferSchemaType } from "mongoose";
+import { Schema, model, InferSchemaType, models } from "mongoose";
 
 const userSchema = new Schema(
   {
     email: String,
     password: String,
-    username: String,
     fullName: String,
     phoneNumber: String,
-    role: String,
+    followers: { type: Array, default: [] },
+    following: { type: Array, default: [] },
+    role: { type: String, default: "user" },
   },
   { timestamps: true }, // Mongo handles createdAt and updatedAt
 );
 
 // As per https://mongoosejs.com/docs/7.x/docs/typescript/schemas.html we can infer types from schemas
 export type User = InferSchemaType<typeof userSchema>;
-export const UserModel = model("User", userSchema);
+// hot reload fix
+export const UserModel = models.User || model("User", userSchema);

@@ -24,7 +24,7 @@ export default function Home() {
       </div>
 
       <div className="flex flex-col items-center justify-center w-full h-45 bg-[#2B4ED6]">
-        <a className="font-[Montserrat] text-2xl max-w-xl text-center font-extrabold text-white">
+        <a className="font-montserrat text-2xl max-w-xl text-center font-extrabold text-white">
           Bine ai venit la platforma de vloguri a departamentului de IT!
         </a>
       </div>
