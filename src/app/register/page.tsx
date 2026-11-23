@@ -92,7 +92,7 @@ export default function Register() {
               <a className="font-montserrat text-white font-bold text-3xl pb-20">
                 Pregatit sa devii influencer IT?
               </a>
-              <div className="flex flex-col max-w-xl gap-5 pb-20">
+              <div className="flex flex-col max-w-xl gap-5 pb-10">
                 <TextInput
                   icon="/svgs/person.svg"
                   name="Full Name"
@@ -128,7 +128,7 @@ export default function Register() {
                 )}
               </div>
               <button
-                className="bg-[#322E33] w-sm rounded-[24px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                className="bg-[#322E33] w-sm rounded-[24px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 mb-5"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
               >
@@ -136,6 +136,12 @@ export default function Register() {
                   SIGN UP
                 </p>
               </button>
+              <a
+                href="/api/auth/google"
+                className="bg-white flex items-center justify-center gap-2 rounded-[24px] px-4 py-2 font-medium cursor-pointer"
+              >
+                Continue with Google
+              </a>
             </div>
           </div>
         </main>

@@ -2,15 +2,22 @@ import { Schema, model, InferSchemaType, models } from "mongoose";
 
 const userSchema = new Schema(
   {
-    email: String,
-    password: String,
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: { type: String, required: false },
+    googleId: { type: String, unique: true, sparse: true },
     fullName: String,
-    phoneNumber: String,
+    phoneNumber: { type: String, required: false },
     followers: { type: Array, default: [] },
     following: { type: Array, default: [] },
     role: { type: String, default: "user" },
-    resetTokenHash: { type: String, default: "" },
-    resetTokenExpiresAt: { type: Date, default: "" },
+    resetTokenHash: { type: String, index: true, select: false },
+    resetTokenExpiresAt: { type: Date },
   },
   { timestamps: true }, // Mongo handles createdAt and updatedAt
 );

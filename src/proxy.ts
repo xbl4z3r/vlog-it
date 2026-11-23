@@ -15,6 +15,8 @@ const PUBLIC_PATHS = [
   "/api/logout",
   "/api/forgot-password",
   "/api/reset-password",
+  "/api/auth/google",
+  "/api/auth/google/callback",
 ];
 
 export async function proxy(request: NextRequest) {

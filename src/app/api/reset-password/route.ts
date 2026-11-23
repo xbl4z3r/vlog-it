@@ -29,8 +29,8 @@ export async function POST(
     }
 
     user.password = await bcrypt.hash(body.newPasswordHash, 10);
-    user.resetTokenHash = "";
-    user.resetTokenExpiresAt = "";
+    user.resetTokenHash = undefined;
+    user.resetTokenExpiresAt = undefined;
     await user.save();
 
     return NextResponse.json({ success: true }, { status: 200 });
