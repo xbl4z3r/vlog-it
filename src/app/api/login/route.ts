@@ -8,7 +8,7 @@ import { createSessionToken, MAX_AGE, SESSION_COOKIE } from "@/lib/jwt";
 
 export async function POST(
   request: NextRequest,
-): Promise<NextResponse<LoginResponse>> {
+): Promise<NextResponse<GenericAPIResponse>> {
   const body: LoginRequest = await request.json();
   try {
     await dbConnect();

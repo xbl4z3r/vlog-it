@@ -7,7 +7,7 @@ import dbConnect from "@/lib/mongodb";
 
 export async function POST(
   request: NextRequest,
-): Promise<NextResponse<RegisterResponse>> {
+): Promise<NextResponse<GenericAPIResponse>> {
   const body: RegisterRequest = await request.json(); // joke of the day: the fact that we trust the client
   try {
     await dbConnect();

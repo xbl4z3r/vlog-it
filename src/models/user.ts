@@ -9,6 +9,8 @@ const userSchema = new Schema(
     followers: { type: Array, default: [] },
     following: { type: Array, default: [] },
     role: { type: String, default: "user" },
+    resetTokenHash: { type: String, default: "" },
+    resetTokenExpiresAt: { type: Date, default: "" },
   },
   { timestamps: true }, // Mongo handles createdAt and updatedAt
 );

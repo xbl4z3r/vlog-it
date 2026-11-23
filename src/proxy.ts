@@ -9,9 +9,12 @@ const PUBLIC_PATHS = [
   "/login",
   "/register",
   "/forgot-password",
+  "/reset-password",
   "/api/login",
   "/api/register",
   "/api/logout",
+  "/api/forgot-password",
+  "/api/reset-password",
 ];
 
 export async function proxy(request: NextRequest) {

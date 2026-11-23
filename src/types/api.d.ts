@@ -1,4 +1,4 @@
-interface RegisterResponse {
+interface GenericAPIResponse {
   success: boolean;
   error?: string;
 }
@@ -11,12 +11,16 @@ interface RegisterRequest {
   phoneNumber: string;
 }
 
-interface LoginResponse {
-  success: boolean;
-  error?: string;
-}
-
 interface LoginRequest {
   email: string;
   passwordHash: string;
+}
+
+interface ForgotPasswordRequest {
+  email: string;
+}
+
+interface ResetPasswordRequest {
+  token: string;
+  newPasswordHash: string;
 }
