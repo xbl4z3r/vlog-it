@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# runtime media uploads
+/public/uploads/
+
 # debug
 npm-debug.log*
 yarn-debug.log*

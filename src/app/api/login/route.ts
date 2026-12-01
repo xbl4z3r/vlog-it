@@ -1,18 +1,38 @@
-"use server";
-
 import { UserModel } from "@/models/user";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import dbConnect from "@/lib/mongodb";
 import { createSessionToken, MAX_AGE, SESSION_COOKIE } from "@/lib/jwt";
+import { readEmail, readHash, readJsonObject } from "@/lib/validate-auth";
 
 export async function POST(
   request: NextRequest,
 ): Promise<NextResponse<GenericAPIResponse>> {
-  const body: LoginRequest = await request.json();
+  const body = await readJsonObject(request);
+  if (!body) {
+    return NextResponse.json(
+      { success: false, error: "Formular invalid" },
+      { status: 400 },
+    );
+  }
+  const email = readEmail(body.email);
+  if (!email) {
+    return NextResponse.json(
+      { success: false, error: "Email-ul nu este valid" },
+      { status: 400 },
+    );
+  }
+  const passwordHash = readHash(body.passwordHash);
+  if (!passwordHash) {
+    return NextResponse.json(
+      { success: false, error: "Parola nu este valida" },
+      { status: 400 },
+    );
+  }
+
   try {
     await dbConnect();
-    const user = await UserModel.findOne({ email: body.email });
+    const user = await UserModel.findOne({ email });
     if (!user) {
       // oh oh user doesnt exist
       return NextResponse.json(
@@ -24,10 +44,7 @@ export async function POST(
       );
     }
     // compare hashes
-    const isMatch = await bcrypt.compare(
-      body.passwordHash,
-      user.password || "",
-    );
+    const isMatch = await bcrypt.compare(passwordHash, user.password || "");
     if (!isMatch) {
       return NextResponse.json(
         { success: false, error: "Parola nu este corecta" },

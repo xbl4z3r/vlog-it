@@ -1,18 +1,39 @@
 import dbConnect from "@/lib/mongodb";
 import { UserModel } from "@/models/user";
 import bcrypt from "bcryptjs";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
+import { readHash, readJsonObject } from "@/lib/validate-auth";
 
 export async function POST(
-  request: NextResponse<ResetPasswordRequest>,
+  request: NextRequest,
 ): Promise<NextResponse<GenericAPIResponse>> {
-  const body: ResetPasswordRequest = await request.json();
+  const body = await readJsonObject(request);
+  if (!body) {
+    return NextResponse.json(
+      { success: false, error: "Formular invalid" },
+      { status: 400 },
+    );
+  }
+  const token = readHash(body.token);
+  if (!token) {
+    return NextResponse.json(
+      { success: false, error: "Token invalid" },
+      { status: 400 },
+    );
+  }
+  const newPasswordHash = readHash(body.newPasswordHash);
+  if (!newPasswordHash) {
+    return NextResponse.json(
+      { success: false, error: "Parola nu este valida" },
+      { status: 400 },
+    );
+  }
 
   try {
     const incomingHash = crypto
       .createHash("sha256")
-      .update(body.token)
+      .update(token)
       .digest("hex");
 
     await dbConnect();
@@ -28,7 +49,7 @@ export async function POST(
       );
     }
 
-    user.password = await bcrypt.hash(body.newPasswordHash, 10);
+    user.password = await bcrypt.hash(newPasswordHash, 10);
     user.resetTokenHash = undefined;
     user.resetTokenExpiresAt = undefined;
     await user.save();

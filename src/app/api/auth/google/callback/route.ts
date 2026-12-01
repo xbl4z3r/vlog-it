@@ -61,8 +61,7 @@ export async function GET(req: NextRequest) {
     user = await UserModel.create({
       email: profile.email.toLowerCase(),
       googleId: profile.sub,
-      name: profile.name,
-      avatar: profile.picture,
+      fullName: profile.name,
     });
   } else if (!user.googleId) {
     user.googleId = profile.sub;

@@ -52,7 +52,8 @@ function ResetPasswordForm() {
       } else {
         setMessage({
           type: "success",
-          message: "Parola ta a fost resetata, te redirectam spre login in 3 secunde.",
+          message:
+            "Parola ta a fost resetata, te redirectam spre login in 3 secunde.",
         });
         setTimeout(() => {
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination
