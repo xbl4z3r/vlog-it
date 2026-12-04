@@ -1,6 +1,6 @@
 import { UserModel } from "@/models/user";
 import { NextRequest, NextResponse } from "next/server";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import dbConnect from "@/lib/mongodb";
 import { createSessionToken, MAX_AGE, SESSION_COOKIE } from "@/lib/jwt";
 import { readEmail, readHash, readJsonObject } from "@/lib/validate-auth";

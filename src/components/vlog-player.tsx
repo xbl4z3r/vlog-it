@@ -3,14 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Require_id } from "mongoose";
 import type { Vlog } from "@/models/vlog";
 
 export default function VlogPlayer({ id }: { id: string }) {
   const [vlog, setVlog] = useState<Require_id<Vlog> | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [liking, setLiking] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const viewedIdRef = useRef<string | null>(null);
   const pathname = usePathname();
@@ -67,6 +69,7 @@ export default function VlogPlayer({ id }: { id: string }) {
           return;
         }
         setVlog(json.vlog);
+        setCurrentUserId(json.userId ?? null);
       } catch {
         if (viewedIdRef.current === id) {
           setError("A aparut o eroare de retea");
@@ -79,6 +82,42 @@ export default function VlogPlayer({ id }: { id: string }) {
     }
     load();
   }, [id]);
+
+  const toggleLike = useCallback(async () => {
+    if (!vlog || liking || !currentUserId) return;
+
+    const previous = vlog;
+    const likes = vlog.likes ?? [];
+    const liked = !likes.some((like) => String(like) === currentUserId);
+    const nextLikes = liked
+      ? [...likes, currentUserId]
+      : likes.filter((like) => String(like) !== currentUserId);
+
+    setLiking(true);
+    setVlog({ ...vlog, likes: nextLikes });
+    try {
+      const res = await fetch(`/api/vlogs/${id}/like`, { method: "POST" });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.error ?? "Nu am putut salva like-ul");
+      }
+      setVlog((current) =>
+        current
+          ? { ...current, likes: json.likes ?? current.likes }
+          : current,
+      );
+    } catch {
+      setVlog(previous);
+      alert("Nu am putut salva like-ul");
+    } finally {
+      setLiking(false);
+    }
+  }, [currentUserId, id, liking, vlog]);
+
+  const likes = vlog?.likes ?? [];
+  const likedByMe = Boolean(
+    currentUserId && likes.some((like) => String(like) === currentUserId),
+  );
 
   return (
     <div className="flex flex-col flex-1 items-center font-sans">
@@ -103,9 +142,49 @@ export default function VlogPlayer({ id }: { id: string }) {
                 <Image src="/svgs/play.svg" alt="" width={70} height={70} />
               </div>
             )}
-            <h1 className="font-montserrat font-bold text-xl sm:text-2xl mt-4">
-              {vlog?.title ?? "Fara titlu"}
-            </h1>
+            <div className="flex items-start justify-between gap-4 mt-4">
+              <h1 className="font-montserrat font-bold text-xl sm:text-2xl min-w-0">
+                {vlog?.title ?? "Fara titlu"}
+              </h1>
+              <div className="flex items-center gap-3 shrink-0">
+                <span className="flex items-center gap-1 font-montserrat text-xs sm:text-sm text-white/90">
+                  <Image
+                    src="/svgs/play-filled.svg"
+                    alt=""
+                    width={9}
+                    height={14}
+                  />
+                  {vlog?.viewCount ?? 0}
+                </span>
+                <button
+                  type="button"
+                  aria-pressed={likedByMe}
+                  aria-label={likedByMe ? "Retrage like-ul" : "Da un like"}
+                  title={likedByMe ? "Retrage like-ul" : "Da un like"}
+                  disabled={liking}
+                  onClick={toggleLike}
+                  className={`inline-flex items-center gap-1 rounded-full font-montserrat text-base px-2 py-1 transition-colors cursor-pointer hover:bg-white/10 disabled:cursor-wait disabled:opacity-60 ${
+                    likedByMe ? "text-[#FFD166]" : "text-white/90"
+                  }`}
+                >
+                  <svg
+                    aria-hidden="true"
+                    width={20}
+                    height={20}
+                    viewBox="0 0 24 24"
+                    className={`shrink-0 ${
+                      likedByMe ? "fill-[#FFD166]" : "fill-none stroke-current"
+                    }`}
+                    strokeWidth={2}
+                  >
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                  <span className={likedByMe ? "font-semibold" : ""}>
+                    {likes.length}
+                  </span>
+                </button>
+              </div>
+            </div>
             {vlog?.description && (
               <p className="font-montserrat text-sm sm:text-base text-white/90 mt-2">
                 {vlog.description}
@@ -124,10 +203,10 @@ export default function VlogPlayer({ id }: { id: string }) {
               </div>
             )}
             <Link
-              href="/profile"
+              href="/search"
               className="self-start font-montserrat text-sm sm:text-base mt-5 underline hover:opacity-80"
             >
-              Inapoi la profil
+              Inapoi la vloguri
             </Link>
           </section>
         )}

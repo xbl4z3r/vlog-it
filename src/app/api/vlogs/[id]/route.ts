@@ -22,6 +22,7 @@ export async function GET(
   const shouldCountView = request.nextUrl.searchParams.get("view") === "1";
 
   await dbConnect();
+  const userId = await getCurrentUserId();
   const vlog = shouldCountView
     ? await VlogModel.findByIdAndUpdate(
         id,
@@ -36,7 +37,7 @@ export async function GET(
     );
   }
 
-  return NextResponse.json({ success: true, vlog });
+  return NextResponse.json({ success: true, vlog, userId });
 }
 
 export async function PUT(

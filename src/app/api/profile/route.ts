@@ -6,7 +6,7 @@ import { readJsonObject, readPhone, readText } from "@/lib/validate-auth";
 import { getCurrentUserId } from "@/lib/current-user";
 
 async function getCurrentUser() {
-  const sub = getCurrentUserId();
+  const sub = await getCurrentUserId();
   if (!sub) return null;
   await dbConnect();
   return UserModel.findById(sub).select("-password");

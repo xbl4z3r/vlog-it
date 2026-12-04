@@ -1,19 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { QueryFilter } from "mongoose";
 import dbConnect from "@/lib/mongodb";
 import { getCurrentUserId } from "@/lib/current-user";
-import { VlogModel } from "@/models/vlog";
+import { VlogModel, type Vlog } from "@/models/vlog";
 import { deleteUpload, saveUpload } from "@/lib/uploads";
 import { parseVlogForm } from "@/lib/vlog-form";
 
 export async function GET(request: NextRequest) {
   await dbConnect();
 
+  const userId = await getCurrentUserId();
   const { searchParams } = new URL(request.url);
   const ownerId = searchParams.get("ownerId");
-  const query = ownerId ? { ownerId } : {};
+  const search = searchParams.get("search");
+
+  const tags = searchParams
+    .getAll("tags")
+    .flatMap((value) => value.split(","))
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+
+  const query: QueryFilter<Vlog> = {};
+
+  if (ownerId) query.ownerId = ownerId;
+
+  if (tags.length > 0) {
+    // a vlog is returned when it has at least one of the tags
+    query.tags = {
+      $in: tags.map((tag) => new RegExp(`^${tag}$`, "i")),
+    };
+  }
+
+  if (search) {
+    const pattern = new RegExp(search, "i");
+    query.$or = [{ title: pattern }, { description: pattern }];
+  }
 
   const vlogs = await VlogModel.find(query).sort({ createdAt: -1 }).lean();
-  return NextResponse.json({ success: true, vlogs });
+  return NextResponse.json({ success: true, vlogs, userId });
 }
 
 export async function POST(request: NextRequest) {

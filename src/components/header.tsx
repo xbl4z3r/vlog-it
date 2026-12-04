@@ -73,7 +73,7 @@ export default function Header({ isLoggedIn }: { isLoggedIn: boolean }) {
   const pathname = usePathname();
 
   return (
-    <header className="relative z-50 w-full">
+    <header className="relative z-[60] w-full">
       <div className="flex flex-row justify-between items-center w-full bg-[#2B4ED6] md:h-25 h-18.75 shadow-xl shadow-gray-500 rounded-b-[24px] px-7.5">
         <Link href="/" className="flex flex-row items-center gap-3">
           <h1 className="font-montserrat-alternates text-white font-bold md:text-[30px] text-[24px]">

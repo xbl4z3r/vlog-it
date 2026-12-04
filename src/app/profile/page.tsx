@@ -1,14 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Require_id } from "mongoose";
-import type { Vlog } from "@/models/vlog";
 import type { User } from "@/models/user";
+import type { Vlog } from "@/models/vlog";
 import EditProfileModal from "@/components/profile/edit-profile-modal";
 import EditVlogModal from "@/components/profile/edit-vlog-modal";
 import ProfileHeader from "@/components/profile/profile-header";
+import TagFilter from "@/components/tag-filter";
 import VlogsView from "@/components/vlogs-view";
 
 export default function ProfilePage() {
@@ -19,11 +19,12 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
 
   const [editVlogOpen, setEditVlogOpen] = useState(false);
-  const [editingVlog, setEditingVlog] = useState<Require_id<Vlog> | null>(null);
+  const [editingVlog, setEditingVlog] = useState<Require_id<Vlog> | null>(
+    null,
+  );
   const [profileModalOpen, setProfileModalOpen] = useState(false);
 
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -62,11 +63,19 @@ export default function ProfilePage() {
 
   const visibleVlogs = useMemo(
     () =>
-      activeTag
-        ? vlogs.filter((vlog) => vlog.tags?.includes(activeTag))
-        : vlogs,
-    [vlogs, activeTag],
+      selectedTags.length === 0
+        ? vlogs
+        : vlogs.filter((vlog) =>
+            vlog.tags?.some((tag) => selectedTags.includes(tag)),
+          ),
+    [vlogs, selectedTags],
   );
+
+  function toggleTag(tag: string) {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag],
+    );
+  }
 
   return (
     <div className="flex h-[calc(100dvh-75px)] w-full flex-col items-center font-sans md:h-[calc(100dvh-100px)]">
@@ -92,57 +101,29 @@ export default function ProfilePage() {
                     setEditingVlog(null);
                     setEditVlogOpen(true);
                   }}
-                  className="justify-self-start bg-[#4D4D4D] shadow-2xl text-white font-montserrat font-bold text-xs sm:text-sm md:text-base px-3 sm:px-4 py-1.5 sm:py-2 rounded-[6px] cursor-pointer hover:opacity-90 transition-opacity"
+                  className="justify-self-start bg-[#4D4D4D] shadow-2xl text-white font-montserrat font-bold text-xs sm:text-sm px-3 py-1.5 rounded-[6px] cursor-pointer hover:opacity-90 transition-opacity"
                 >
                   Create Post
                 </button>
                 <h3 className="font-montserrat font-bold text-base sm:text-lg md:text-xl text-center">
                   My Vlogs
                 </h3>
-                <button
-                  type="button"
-                  onClick={() => setFiltersOpen((open) => !open)}
-                  className="justify-self-end flex items-center gap-1.5 bg-[#4D4D4D] shadow-2xl text-white font-montserrat font-bold text-xs sm:text-sm md:text-base px-3 sm:px-4 py-1.5 sm:py-2 rounded-[6px] cursor-pointer hover:opacity-90 transition-opacity"
-                >
-                  <Image src="/svgs/filter.svg" alt="" width={14} height={14} />
-                  Filters
-                </button>
+                <div className="justify-self-end">
+                  <TagFilter
+                    tags={allTags}
+                    selectedTags={selectedTags}
+                    onToggleTag={toggleTag}
+                    onClear={() => setSelectedTags([])}
+                  />
+                </div>
               </div>
 
-              {filtersOpen && allTags.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 mt-3">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTag(null)}
-                    className={`text-xs font-montserrat px-2.5 py-1 rounded-full cursor-pointer ${
-                      activeTag === null
-                        ? "bg-white text-[#2B4ED6]"
-                        : "bg-white/15 text-white"
-                    }`}
-                  >
-                    All
-                  </button>
-                  {allTags.map((tag) => (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() => setActiveTag(tag)}
-                      className={`text-xs font-montserrat px-2.5 py-1 rounded-full cursor-pointer ${
-                        activeTag === tag
-                          ? "bg-white text-[#2B4ED6]"
-                          : "bg-white/15 text-white"
-                      }`}
-                    >
-                      #{tag}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
             <VlogsView
               vlogs={visibleVlogs}
-              activeTag={activeTag}
+              activeTag={selectedTags[0] ?? null}
+              tagEmptyMessage="Nu exista vloguri cu aceste tag-uri."
               canManage
               onEdit={(vlog) => {
                 setEditingVlog(vlog);

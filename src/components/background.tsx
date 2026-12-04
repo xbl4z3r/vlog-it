@@ -1,9 +1,17 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 /* eslint-disable @next/next/no-img-element */
 export default function GlobalBackground() {
+  const pathname = usePathname();
+  // on the search page the bg is stationary while scrolling
+  const position = pathname.startsWith("/search") ? "fixed" : "absolute";
+
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-x-0 top-0 h-screen -z-10 overflow-hidden pointer-events-none"
+      className={`${position} inset-x-0 top-0 h-screen -z-10 overflow-hidden pointer-events-none`}
     >
       {/* i had to manually remove the svg background since figma exported it with an off-white background */}
       <img
